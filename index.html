@@ -348,6 +348,11 @@
     #waitingBlock, #seasonGreeting { font-size:clamp(18px,3.5vh,38px); font-weight:700; }
     #seasonWaiting .waiting-divider { width:45%; border-top:1px solid #ffffff66; }
     body.display-mode.classic-theme #seasonArt, body.display-mode.classic-theme #seasonGreeting { display:none; }
+    .season-side { display:none; }
+    body.display-mode:not(.classic-theme) .time-row { position:relative; width:100%; }
+    body.display-mode:not(.classic-theme) .season-side { display:flex; position:absolute; top:0; bottom:0; width:max(0px,calc((100% - 780px)/2)); align-items:center; justify-content:center; font-size:clamp(26px,7vh,78px); line-height:1; pointer-events:none; overflow:hidden; }
+    #seasonLeft { left:0; } #seasonRight { right:0; }
+    @media(max-width:900px) { body.display-mode:not(.classic-theme) .season-side { display:none; } }
   </style>
 </head>
 <body>
@@ -370,6 +375,8 @@
 
     <section class="panel">
       <div class="time-row">
+        <div class="season-side" id="seasonLeft" aria-hidden="true"></div>
+        <div class="season-side" id="seasonRight" aria-hidden="true"></div>
         <div class="time-card">
           <p class="time-label">Current Time</p>
           <p class="current-time" id="currentTime">--:--</p>
@@ -828,15 +835,16 @@
       ["#43243e","#743c58","#fce7f3","♡","Celebrate kindness"],
       ["#153c32","#35654a","#d9f99d","☘","Welcome spring"],
       ["#173c58","#386c79","#bae6fd","☂","Spring is here"],
-      ["#254637","#54734b","#fde68a","✿","Keep growing"],
-      ["#163c58","#356b85","#fde68a","★","Celebrate your achievements"],
+      ["#172b50","#40577d","#fde68a","🎓","Your Future Starts Here!"],
+      ["#163c58","#356b85","#fde68a","☀","Finish Strong!"],
       ["#172c54","#623746","#f1f5f9","★","Enjoy your summer"],
       ["#26364e","#4b6077","#fde68a","✎","Welcome back"],
       ["#493a29","#795735","#fde68a","🍂","Welcome autumn"],
       ["#422b26","#784521","#fed7aa","🎃","Enjoy the fall season"],
       ["#423126","#72513a","#fed7aa","🍁","A season of gratitude"],
-      ["#10243e","#315c7c","#dbeafe","❄","Happy Holidays!"]
+      ["#10243e","#315c7c","#dbeafe","❄","Enjoy the Winter Season!"]
     ];
+    const seasonalSides = [["❄️","⛄"],["💙","🧤"],["☘️","🌈"],["☔","🌸"],["🎓","📜"],["☀️","🏖️"],["🇺🇸","⭐"],["🎒","✏️"],["🍂","📚"],["🎃","🍁"],["🍁","🌾"],["🌲","⛄"]];
     let displayedTheme = -1;
     function updateSeason(now) {
       if (MODE !== "display") return;
@@ -850,6 +858,8 @@
       document.body.style.setProperty("--season-end",t[1]);
       document.body.style.setProperty("--season-panel",classic ? "#fff" : t[2]);
       document.getElementById("seasonGreeting").textContent=t[4];
+      document.getElementById("seasonLeft").textContent=classic ? "" : seasonalSides[month][0];
+      document.getElementById("seasonRight").textContent=classic ? "" : seasonalSides[month][1];
       const art=document.getElementById("seasonArt");
       let marks="";
       if (!classic) {
