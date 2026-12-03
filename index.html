@@ -333,6 +333,21 @@
       body.display-mode .arrival-time-inline { font-size:11px; }
       body.display-mode .bus-info { font-size:11px; }
     }
+
+    /* Seasonal display only; shuttle grid dimensions are unchanged. */
+    #seasonWaiting { display:none; }
+    body.display-mode { background:var(--season-bg,#0b1220); }
+    body.display-mode .panel { background:var(--season-panel,#fff); }
+    body.display-mode .order-section { background:#f8fafc; }
+    body.display-mode.waiting-mode .panel { display:none; }
+    body.display-mode.waiting-mode #seasonWaiting { display:flex; flex:1; min-height:0; position:relative; overflow:hidden; isolation:isolate; flex-direction:column; justify-content:center; align-items:center; gap:clamp(8px,2vh,24px); color:white; text-align:center; border-radius:18px; background:linear-gradient(145deg,var(--season-bg),var(--season-end)); padding:24px; }
+    #seasonArt { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+    #seasonWaiting .waiting-label { font-size:clamp(16px,3vh,32px); font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    #waitingClock { font-size:clamp(42px,min(10vw,17vh),180px); font-weight:900; line-height:1; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    #waitingDeparture { font-size:clamp(36px,min(8vw,12vh),130px); font-weight:900; line-height:1; color:#fde68a; }
+    #waitingBlock, #seasonGreeting { font-size:clamp(18px,3.5vh,38px); font-weight:700; }
+    #seasonWaiting .waiting-divider { width:45%; border-top:1px solid #ffffff66; }
+    body.display-mode.classic-theme #seasonArt, body.display-mode.classic-theme #seasonGreeting { display:none; }
   </style>
 </head>
 <body>
@@ -370,6 +385,16 @@
 
       <div class="save-status" id="saveStatus" role="status" aria-live="polite"></div>
       <div class="choice-list" id="choiceList"></div>
+    </section>
+    <section id="seasonWaiting" aria-label="Waiting for shuttles">
+      <svg id="seasonArt" viewBox="0 0 1200 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="waiting-label">Current time</div>
+      <div id="waitingClock">--:--</div>
+      <div class="waiting-divider"></div>
+      <div class="waiting-label" style="color:#fde68a">Next shuttles depart at</div>
+      <div id="waitingDeparture"></div>
+      <div id="waitingBlock"></div>
+      <div id="seasonGreeting"></div>
     </section>
   </main>
 
@@ -797,12 +822,64 @@
       });
     }
 
+
+    const seasonalThemes = [
+      ["#142b48","#365c78","#e0f2fe","❄","Winter at Chantilly Academy"],
+      ["#43243e","#743c58","#fce7f3","♡","Celebrate kindness"],
+      ["#153c32","#35654a","#d9f99d","☘","Welcome spring"],
+      ["#173c58","#386c79","#bae6fd","☂","Spring is here"],
+      ["#254637","#54734b","#fde68a","✿","Keep growing"],
+      ["#163c58","#356b85","#fde68a","★","Celebrate your achievements"],
+      ["#172c54","#623746","#f1f5f9","★","Enjoy your summer"],
+      ["#26364e","#4b6077","#fde68a","✎","Welcome back"],
+      ["#493a29","#795735","#fde68a","🍂","Welcome autumn"],
+      ["#422b26","#784521","#fed7aa","🎃","Enjoy the fall season"],
+      ["#423126","#72513a","#fed7aa","🍁","A season of gratitude"],
+      ["#10243e","#315c7c","#dbeafe","❄","Happy Holidays!"]
+    ];
+    let displayedTheme = -1;
+    function updateSeason(now) {
+      if (MODE !== "display") return;
+      const classic = new URLSearchParams(location.search).get("theme") === "classic";
+      const month = classic ? 12 : now.getMonth();
+      if (month === displayedTheme) return;
+      displayedTheme = month;
+      const t = classic ? ["#0b1220","#24354b","#fff","",""] : seasonalThemes[month];
+      document.body.classList.toggle("classic-theme",classic);
+      document.body.style.setProperty("--season-bg",t[0]);
+      document.body.style.setProperty("--season-end",t[1]);
+      document.body.style.setProperty("--season-panel",classic ? "#fff" : t[2]);
+      document.getElementById("seasonGreeting").textContent=t[4];
+      const art=document.getElementById("seasonArt");
+      let marks="";
+      if (!classic) {
+        for(let i=0;i<30;i++) {
+          const x=i%2 ? 1060+(i*37)%130 : 20+(i*43)%120;
+          const y=25+(i*83)%600;
+          marks+=`<text x="${x}" y="${y}" font-size="${24+i%4*9}" fill="${t[2]}" opacity=".38" text-anchor="middle">${t[3]}</text>`;
+        }
+        if(month===11) {
+          marks+='<path d="M0 8 Q600 100 1200 8" fill="none" stroke="#a8b7c8" stroke-width="2"/>';
+          for(let i=0;i<25;i++){const x=i*50;const y=8+184*(i/24)*(1-i/24);marks+=`<circle cx="${x}" cy="${y}" r="6" fill="${["#fde68a","#86efac","#fca5a5","#93c5fd"][i%4]}"/>`;}
+        }
+      }
+      art.innerHTML=marks;
+    }
+    function updateWaiting(block) {
+      if (MODE !== "display") return;
+      const empty = !block.buses.some(bus => isArrived(arrived[makeKey(block.id,bus)]));
+      document.body.classList.toggle("waiting-mode",empty);
+      document.getElementById("waitingDeparture").textContent=block.buses[0]?.departs || "--";
+      document.getElementById("waitingBlock").textContent=block.label+" Shuttles";
+    }
+
     function render() {
       const block = getActiveBlock();
       document.getElementById("departureTime").textContent = block.buses[0] ? block.buses[0].departs : "";
       renderTabs();
       renderOrder(block);
       renderChoices(block);
+      updateWaiting(block);
     }
 
     function updateClock() {
@@ -812,6 +889,10 @@
         minute: "2-digit",
         second: "2-digit"
       });
+      if (MODE === "display") {
+        document.getElementById("waitingClock").textContent = document.getElementById("currentTime").textContent;
+        updateSeason(now);
+      }
     }
 
     document.getElementById("resetBlockButton").addEventListener("click", resetBlock);
