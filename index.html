@@ -375,6 +375,8 @@
       body.display-mode .time-card .time-label { font-size:clamp(14px,1.25vw,19px); }
       body.display-mode:not(.classic-theme) .time-card { padding-block:3px; }
     }
+    /* December: larger bulbs in existing side space, no layout changes. */
+    body.display-mode.december-theme .season-side svg { max-width: none; width: 100%; max-height: none; height: 100%; }
   </style>
 </head>
 <body>
@@ -868,15 +870,15 @@
     ];
     const seasonalSides = [["❄️","⛄"],["💙","🧤"],["☘️","🌈"],["☔","🌸"],["🎓","📜"],["☀️","🏖️"],["🇺🇸","⭐"],["🎒","✏️"],["🍂","📚"],["🎃","🍁"],["🍁","🌾"],["🌲","⛄"]];
     function winterLights(reverse) {
-      const colors = ["#ff414b", "#35d46b", "#ffd34e", "#4ca9ff", "#ff414b", "#35d46b", "#ffd34e"];
+      const colors = ["#ff414b", "#35e66b", "#ffd34e", "#4ca9ff", "#ff414b"];
       let bulbs = '';
-      for (let i = 0; i < 7; i++) {
-        const x = 19 + i * 30;
-        const y = 19 + 36 * (1 - Math.pow((i - 3) / 3, 2));
-        const c = colors[reverse ? 6-i : i];
-        bulbs += `<g transform="translate(${x} ${y}) rotate(${(3-i)*9})"><rect x="-5" y="0" width="10" height="9" rx="2" fill="#405b4b"/><ellipse cy="19" rx="15" ry="19" fill="${c}" opacity=".13"/><path d="M-6 9 Q-13 18 0 34 Q13 18 6 9Z" fill="${c}" stroke="#ffffff" stroke-opacity=".55"/><ellipse cx="-3" cy="16" rx="2" ry="5" fill="white" opacity=".7"/></g>`;
+      for (let i = 0; i < 5; i++) {
+        const x = 24 + i * 48;
+        const y = 8 + 12 * (1 - Math.pow((i - 2) / 2, 2));
+        const c = colors[reverse ? 4-i : i];
+        bulbs += `<g transform="translate(${x} ${y}) rotate(${(2-i)*7})"><ellipse cy="34" rx="23" ry="30" fill="${c}" opacity=".22"/><rect x="-8" y="0" width="16" height="12" rx="3" fill="#52765e"/><path d="M-11 11 Q-24 31 0 61 Q24 31 11 11Z" fill="${c}" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"/><ellipse cx="-6" cy="24" rx="4" ry="9" fill="white" opacity=".8"/></g>`;
       }
-      return `<svg viewBox="0 0 218 100" width="100%" height="100%" aria-hidden="true"><path d="M0 7 Q109 103 218 7" fill="none" stroke="#315c43" stroke-width="4" stroke-linecap="round"/>${bulbs}</svg>`;
+      return `<svg viewBox="0 0 240 84" width="100%" height="100%" aria-hidden="true"><path d="M0 2 Q120 38 240 2" fill="none" stroke="#548d69" stroke-width="5"/>${bulbs}</svg>`;
     }
     let displayedTheme = -1;
     function updateSeason(now) {
@@ -887,6 +889,7 @@
       displayedTheme = month;
       const t = classic ? ["#0b1220","#24354b","#fff","",""] : seasonalThemes[month];
       document.body.classList.toggle("classic-theme",classic);
+      document.body.classList.toggle("december-theme", !classic && month === 11);
       document.body.style.setProperty("--season-bg",t[0]);
       document.body.style.setProperty("--season-end",t[1]);
       document.body.style.setProperty("--season-panel",classic ? "#fff" : t[2]);
@@ -900,12 +903,17 @@
       const art=document.getElementById("seasonArt");
       let marks="";
       if (!classic) {
-        for(let i=0;i<30;i++) {
+        for(let i=0;i<(month===11 ? 0 : 30);i++) {
           const x=i%2 ? 1060+(i*37)%130 : 20+(i*43)%120;
           const y=25+(i*83)%600;
           marks+=`<text x="${x}" y="${y}" font-size="${24+i%4*9}" fill="${t[2]}" opacity=".38" text-anchor="middle">${t[3]}</text>`;
         }
         if(month===11) {
+          for (const [x,y,r] of [[75,110,55],[205,190,40],[90,330,65],[185,490,48],[55,570,37],[1125,110,55],[995,190,40],[1110,330,65],[1015,490,48],[1145,570,37]]) {
+            marks+=`<g transform="translate(${x} ${y}) scale(${r/40})" stroke="#e0f2fe" stroke-width="2.8" stroke-linecap="round" fill="none" opacity=".82">`;
+            for(let angle=0;angle<360;angle+=60) marks+=`<path transform="rotate(${angle})" d="M0 0 V-40 M0 -19 L-10 -29 M0 -19 L10 -29 M0 -30 L-7 -37 M0 -30 L7 -37"/>`;
+            marks+='</g>';
+          }
           marks+='<path d="M0 8 Q600 100 1200 8" fill="none" stroke="#a8b7c8" stroke-width="2"/>';
           for(let i=0;i<25;i++){const x=i*50;const y=8+184*(i/24)*(1-i/24);marks+=`<circle cx="${x}" cy="${y}" r="6" fill="${["#fde68a","#86efac","#fca5a5","#93c5fd"][i%4]}"/>`;}
         }
