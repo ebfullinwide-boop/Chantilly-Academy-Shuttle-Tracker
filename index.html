@@ -350,7 +350,7 @@
     body.display-mode.classic-theme #seasonArt, body.display-mode.classic-theme #seasonGreeting { display:none; }
     .season-side { display:none; }
     body.display-mode:not(.classic-theme) .time-row { position:relative; width:100%; }
-    body.display-mode:not(.classic-theme) .season-side { display:flex; position:absolute; top:0; bottom:0; width:max(0px,calc((100% - 780px)/2)); align-items:center; justify-content:center; font-size:clamp(26px,7vh,78px); line-height:1; pointer-events:none; overflow:hidden; }
+    body.display-mode:not(.classic-theme) .season-side { display:flex; position:absolute; top:50%; bottom:auto; transform:translateY(-50%); width:max(0px,calc((100% - 780px)/2)); align-items:center; justify-content:center; font-size:clamp(40px,min(12vh,calc((100vw - 820px)/2)),132px); line-height:1; pointer-events:none; overflow:visible; }
     #seasonLeft { left:0; } #seasonRight { right:0; }
     @media(max-width:900px) { body.display-mode:not(.classic-theme) .season-side { display:none; } }
   </style>
